@@ -1,0 +1,18 @@
+[project]
+name = "cekpdp-backend"
+version = "1.0.0"
+description = "Backend API untuk CekPDP.id — Audit kesiapan UU PDP / PP 33/2026 (Zero PII Storage)"
+requires-python = ">=3.12"
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["B008"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+addopts = "-q"
