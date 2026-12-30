@@ -1,0 +1,82 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --ink: #0f172a;
+  --muted: #475569;
+  --primary: #0f766e;
+  --primary-dark: #115e59;
+  --border: #e2e8f0;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.prose-policy h1 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 0.75rem;
+}
+
+.prose-policy h2 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #0f172a;
+  margin-top: 1.25rem;
+  margin-bottom: 0.5rem;
+}
+
+.prose-policy p {
+  color: #334155;
+  line-height: 1.65;
+  margin-bottom: 0.75rem;
+}
+
+.prose-policy ul,
+.prose-policy ol {
+  padding-left: 1.25rem;
+  margin-bottom: 0.75rem;
+  color: #334155;
+}
+
+.prose-policy ul {
+  list-style-type: disc;
+}
+
+.prose-policy ol {
+  list-style-type: decimal;
+}
+
+.prose-policy li {
+  margin-bottom: 0.3rem;
+  line-height: 1.55;
+}
+
+.prose-policy hr {
+  margin: 1.25rem 0;
+  border-color: #cbd5e1;
+}
+
+.prose-policy table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0;
+  font-size: 0.875rem;
+}
+
+.prose-policy th,
+.prose-policy td {
+  border: 1px solid #cbd5e1;
+  padding: 0.5rem;
+  text-align: left;
+}
+
+.prose-policy th {
+  background-color: #f1f5f9;
+  font-weight: 600;
+}
