@@ -46,7 +46,11 @@ async def test_generate_policy_sanitizes_xss_from_llm_output(async_client, monke
     class _MaliciousLLMClient:
         async def generate(self, _prompt: str, **_kwargs):
             return LLMResult(
-                text="# Kebijakan Privasi {{BUSINESS_NAME}}\n\n<script>alert('xss')</script>\nKontak: {{CONTACT_EMAIL}} di {{WEBSITE_URL}}",
+                text=(
+                    "# Kebijakan Privasi {{BUSINESS_NAME}}\n\n"
+                    "<script>alert('xss')</script>\n"
+                    "Kontak: {{CONTACT_EMAIL}} di {{WEBSITE_URL}}"
+                ),
                 provider="groq",
                 latency_ms=120,
             )

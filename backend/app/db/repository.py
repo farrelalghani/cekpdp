@@ -1,8 +1,8 @@
 """Zero-PII metrics repository with Neon PostgreSQL persistence and in-memory TTL cache."""
 
-from dataclasses import dataclass
 import logging
 import time
+from dataclasses import dataclass
 from typing import Any
 
 from sqlalchemy import func, select
@@ -109,8 +109,12 @@ class MetricsRepository:
             try:
                 async with factory() as session:
                     scan_count_res = await session.execute(select(func.count(ScanLog.id)))
-                    avg_score_res = await session.execute(select(func.avg(ScanLog.compliance_score)))
-                    policy_count_res = await session.execute(select(func.count(PolicyGenerationLog.id)))
+                    avg_score_res = await session.execute(
+                        select(func.avg(ScanLog.compliance_score))
+                    )
+                    policy_count_res = await session.execute(
+                        select(func.count(PolicyGenerationLog.id))
+                    )
                     total_scans = int(scan_count_res.scalar() or 0)
                     avg_score = round(float(avg_score_res.scalar() or 0.0), 1)
                     total_policies = int(policy_count_res.scalar() or 0)

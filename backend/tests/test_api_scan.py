@@ -1,7 +1,7 @@
 """Integration tests for /health, /stats, and /scan API v1 endpoints."""
 
-from app.services.fetcher import FetchResult
 from app.services.audit_graph import build_audit_graph
+from app.services.fetcher import FetchResult
 
 
 class _FakeLLMClient:
@@ -19,7 +19,11 @@ async def test_health_endpoint(async_client):
 
 
 async def test_scan_blocks_ssrf_targets(async_client):
-    for target in ("http://localhost:8000", "http://127.0.0.1/admin", "http://169.254.169.254/latest"):
+    for target in (
+        "http://localhost:8000",
+        "http://127.0.0.1/admin",
+        "http://169.254.169.254/latest",
+    ):
         resp = await async_client.post("/api/v1/scan", json={"url": target})
         assert resp.status_code == 400
         assert "diblokir" in resp.json()["detail"].lower()
@@ -55,7 +59,11 @@ async def test_scan_success_with_mocked_fetch_and_llm(async_client, monkeypatch)
             _FakeLLMClient(
                 (
                     "Website sudah HTTPS namun belum memiliki Kebijakan Privasi.",
-                    ["Tambahkan tautan Kebijakan Privasi.", "Jelaskan tracker Google Analytics.", "Sediakan kontak DPO."],
+                    [
+                        "Tambahkan tautan Kebijakan Privasi.",
+                        "Jelaskan tracker Google Analytics.",
+                        "Sediakan kontak DPO.",
+                    ],
                     "gemini",
                 )
             )

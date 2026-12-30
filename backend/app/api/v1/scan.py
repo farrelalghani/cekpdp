@@ -7,7 +7,12 @@ from fastapi import APIRouter, HTTPException, Request, status
 
 from app.api.v1.limiter import limiter
 from app.core.config import get_settings
-from app.core.security import InvalidURLError, SSRFBlockedError, hash_domain, validate_and_normalize_url
+from app.core.security import (
+    InvalidURLError,
+    SSRFBlockedError,
+    hash_domain,
+    validate_and_normalize_url,
+)
 from app.db.repository import metrics_repo
 from app.schemas.scan import ScanChecks, ScanRequest, ScanResponse
 from app.services.audit_graph import build_audit_graph
@@ -16,7 +21,8 @@ from app.services.fetcher import FetchError
 router = APIRouter(tags=["scan"])
 
 DISCLAIMER_TEXT = (
-    "Hasil ini merupakan analisis teknis awal untuk edukasi dan bukan merupakan nasihat hukum resmi."
+    "Hasil ini merupakan analisis teknis awal untuk edukasi "
+    "dan bukan merupakan nasihat hukum resmi."
 )
 
 
@@ -34,7 +40,7 @@ async def scan_website(request: Request, payload: ScanRequest) -> ScanResponse:
         normalized_url = validate_and_normalize_url(payload.url)
     except InvalidURLError as exc:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail=str(exc),
         ) from exc
 
@@ -53,7 +59,7 @@ async def scan_website(request: Request, payload: ScanRequest) -> ScanResponse:
         final_state = await graph.ainvoke({"url": normalized_url})
     except InvalidURLError as exc:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail=str(exc),
         ) from exc
     except SSRFBlockedError as exc:

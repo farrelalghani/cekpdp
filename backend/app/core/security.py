@@ -84,11 +84,15 @@ def assert_safe_host(hostname: str) -> None:
 
     # Fast check when hostname is already an IP literal
     try:
+        ipaddress.ip_address(host)
+        is_literal_ip = True
+    except ValueError:
+        is_literal_ip = False
+
+    if is_literal_ip:
         if _is_disallowed_ip(host):
             raise SSRFBlockedError("Akses ke alamat IP privat atau internal diblokir.")
         return
-    except ValueError:
-        pass
 
     try:
         addr_info = socket.getaddrinfo(host, None, type=socket.SOCK_STREAM)
@@ -101,10 +105,13 @@ def assert_safe_host(hostname: str) -> None:
     for entry in addr_info:
         ip_str = entry[4][0]
         try:
-            if _is_disallowed_ip(ip_str):
-                raise SSRFBlockedError("Domain mengarah ke alamat IP privat/internal yang diblokir.")
+            disallowed = _is_disallowed_ip(ip_str)
         except ValueError as exc:
             raise SSRFBlockedError("Resolusi alamat IP domain tidak valid.") from exc
+        if disallowed:
+            raise SSRFBlockedError(
+                "Domain mengarah ke alamat IP privat/internal yang diblokir."
+            )
 
 
 def hash_domain(hostname: str) -> str:

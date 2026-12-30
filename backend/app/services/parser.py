@@ -1,7 +1,7 @@
 """Deterministic passive HTML parser and UU PDP / PP 33/2026 scoring rubric."""
 
-from dataclasses import dataclass, field
 import re
+from dataclasses import dataclass, field
 from typing import Literal
 from urllib.parse import urljoin, urlparse
 
@@ -45,7 +45,13 @@ _PRIVACY_CONTACT_RE = re.compile(
 )
 
 _POLICY_CLAUSE_PATTERNS: dict[str, tuple[str, ...]] = {
-    "hak_subjek_data": ("hak subjek data", "akses data", "hapus data", "penghapusan", "tarik persetujuan"),
+    "hak_subjek_data": (
+        "hak subjek data",
+        "akses data",
+        "hapus data",
+        "penghapusan",
+        "tarik persetujuan",
+    ),
     "retensi_data": ("retensi", "jangka waktu penyimpanan", "disimpan selama", "retention"),
     "pihak_ketiga": ("pihak ketiga", "third party", "prosesor data", "mitra"),
     "kontak_pengendali": ("dpo", "ppdp", "petugas pelindung data", "hubungi kami", "kontak"),
@@ -136,7 +142,9 @@ def _count_personal_data_forms(soup: BeautifulSoup) -> int:
                 has_pii_field = True
                 break
         if not has_pii_field:
-            label_text = " ".join(label.get_text(" ", strip=True) for label in form.find_all("label"))
+            label_text = " ".join(
+                label.get_text(" ", strip=True) for label in form.find_all("label")
+            )
             if _PII_INPUT_RE.search(label_text):
                 has_pii_field = True
         if has_pii_field:
@@ -151,7 +159,8 @@ def _detect_privacy_contact(html: str, soup: BeautifulSoup) -> bool:
     for anchor in soup.find_all("a", href=True):
         href = anchor["href"].lower()
         if href.startswith("mailto:") and any(
-            token in href for token in ("privasi", "privacy", "dpo", "ppdp", "cs@", "support@", "admin@")
+            token in href
+            for token in ("privasi", "privacy", "dpo", "ppdp", "cs@", "support@", "admin@")
         ):
             return True
     return False
@@ -245,44 +254,57 @@ def build_deterministic_audit_narrative(
 
     summary_parts = [f"Skor kesiapan awal website berada di {score}/100 ({risk_label})."]
     if not checks.https_enabled:
-        summary_parts.append("Koneksi belum menggunakan HTTPS sehingga data pengunjung berisiko tidak terenkripsi.")
+        summary_parts.append(
+            "Koneksi belum menggunakan HTTPS sehingga data pengunjung berisiko tidak terenkripsi."
+        )
     if not checks.privacy_policy_found:
         summary_parts.append("Tautan Kebijakan Privasi belum terdeteksi di halaman utama.")
     if checks.trackers_detected:
         tracker_list = ", ".join(checks.trackers_detected)
         summary_parts.append(f"Terdeteksi skrip pelacak pihak ketiga ({tracker_list}).")
     if checks.personal_data_forms > 0:
-        summary_parts.append(f"Ditemukan {checks.personal_data_forms} formulir yang berpotensi mengumpulkan data pribadi.")
+        summary_parts.append(
+            f"Ditemukan {checks.personal_data_forms} formulir yang berpotensi "
+            "mengumpulkan data pribadi."
+        )
 
     recommendations: list[str] = []
     if not checks.https_enabled:
         recommendations.append(
-            "Aktifkan sertifikat SSL/TLS (HTTPS) dan alihkan seluruh trafik HTTP ke HTTPS secara otomatis."
+            "Aktifkan sertifikat SSL/TLS (HTTPS) dan alihkan seluruh trafik HTTP ke HTTPS."
         )
     if not checks.privacy_policy_found:
         recommendations.append(
-            "Tambahkan halaman Kebijakan Privasi berbahasa Indonesia yang mudah ditemukan di footer website."
+            "Tambahkan halaman Kebijakan Privasi berbahasa Indonesia yang mudah "
+            "ditemukan di footer website."
         )
     if checks.trackers_detected:
+        tracker_names = ", ".join(checks.trackers_detected)
         recommendations.append(
-            f"Cantumkan penjelasan penggunaan tracker ({', '.join(checks.trackers_detected)}) serta opsi persetujuan cookie."
+            f"Cantumkan penjelasan penggunaan tracker ({tracker_names}) "
+            "serta opsi persetujuan cookie."
         )
     if checks.personal_data_forms > 0:
         recommendations.append(
-            "Tambahkan pemberitahuan tujuan pengumpulan data dan checkbox persetujuan yang tidak tercentang otomatis di dekat formulir."
+            "Tambahkan pemberitahuan tujuan pengumpulan data dan checkbox persetujuan "
+            "yang tidak tercentang otomatis di dekat formulir."
         )
     missing_headers = [name for name, present in checks.security_headers.items() if not present]
     if missing_headers:
+        header_names = ", ".join(missing_headers)
         recommendations.append(
-            f"Pasang HTTP security header yang belum ada ({', '.join(missing_headers)}) untuk memperkuat keamanan transmisi."
+            f"Pasang HTTP security header yang belum ada ({header_names}) "
+            "untuk memperkuat keamanan transmisi."
         )
     if not checks.privacy_contact_found:
         recommendations.append(
-            "Sediakan kontak resmi (misal email privasi@domainanda.id) untuk hak akses dan penghapusan data subjek data."
+            "Sediakan kontak resmi (misal email privasi@domainanda.id) untuk hak akses "
+            "dan penghapusan data subjek data."
         )
     if not recommendations:
         recommendations.append(
-            "Lakukan tinjauan berkala minimal 6 bulan sekali terhadap ROPA (Pasal 74) dan vendor pihak ketiga Anda."
+            "Lakukan tinjauan berkala minimal 6 bulan sekali terhadap ROPA (Pasal 74) "
+            "dan vendor pihak ketiga Anda."
         )
 
     return " ".join(summary_parts), recommendations[:5]

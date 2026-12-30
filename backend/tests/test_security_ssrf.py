@@ -2,6 +2,7 @@
 
 import pytest
 
+from app.core.logging import scrub_pii
 from app.core.security import (
     InvalidURLError,
     SSRFBlockedError,
@@ -9,7 +10,6 @@ from app.core.security import (
     hash_domain,
     validate_and_normalize_url,
 )
-from app.core.logging import scrub_pii
 
 
 @pytest.mark.parametrize(

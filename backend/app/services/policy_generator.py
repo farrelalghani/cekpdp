@@ -1,7 +1,7 @@
 """Stateless Indonesian Privacy Policy generator aligned with UU PDP & PP 33/2026."""
 
-from datetime import UTC, datetime
 import html as html_lib
+from datetime import UTC, datetime
 
 import bleach
 import markdown

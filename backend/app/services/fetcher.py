@@ -6,7 +6,12 @@ from urllib.parse import urljoin, urlparse
 import httpx
 
 from app.core.config import get_settings
-from app.core.security import InvalidURLError, SSRFBlockedError, assert_safe_host, validate_and_normalize_url
+from app.core.security import (
+    InvalidURLError,
+    SSRFBlockedError,
+    assert_safe_host,
+    validate_and_normalize_url,
+)
 
 _USER_AGENT = "CekPDPBot/1.0 (+https://cekpdp.id; Passive UU PDP Compliance Scanner)"
 _REDIRECT_STATUSES = frozenset({301, 302, 303, 307, 308})
@@ -116,6 +121,8 @@ async def fetch_public_page(
             except httpx.TimeoutException as exc:
                 raise FetchError("Waktu koneksi ke website target habis (timeout).") from exc
             except httpx.RequestError as exc:
-                raise FetchError("Gagal menghubungi website target. Pastikan domain aktif.") from exc
+                raise FetchError(
+                    "Gagal menghubungi website target. Pastikan domain aktif."
+                ) from exc
 
     raise FetchError("Terlalu banyak pengalihan (redirect) pada URL target.")

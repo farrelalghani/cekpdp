@@ -1,10 +1,10 @@
 """Multi-provider LLM client with strict timeouts, fallback chain, and optional Langfuse trace."""
 
-from dataclasses import dataclass
 import json
 import logging
 import re
 import time
+from dataclasses import dataclass
 from typing import Any
 
 import httpx
@@ -216,7 +216,9 @@ class LLMClient:
                 )
                 return LLMResult(text=text, provider=provider_name, latency_ms=latency_ms)
             except Exception as exc:
-                logger.warning("LLM provider '%s' failed: %s", provider_name, exc.__class__.__name__)
+                logger.warning(
+                    "LLM provider '%s' failed: %s", provider_name, exc.__class__.__name__
+                )
 
         return None
 
@@ -230,9 +232,11 @@ class LLMClient:
     ) -> tuple[str, list[str], str] | None:
         """Generate friendly Indonesian audit summary and recommendations from non-PII JSON."""
         prompt = (
-            "Anda adalah asisten edukasi kepatuhan UU No. 27/2022 (UU PDP) dan PP 33/2026 di Indonesia.\n"
-            "Berdasarkan ringkasan temuan teknis NON-PII berikut, buat ringkasan audit singkat (2-3 kalimat) "
-            "dan 3 hingga 5 rekomendasi perbaikan konkret dalam Bahasa Indonesia yang mudah dipahami UMKM.\n"
+            "Anda adalah asisten edukasi kepatuhan UU No. 27/2022 (UU PDP) "
+            "dan PP 33/2026 di Indonesia.\n"
+            "Berdasarkan ringkasan temuan teknis NON-PII berikut, buat ringkasan "
+            "audit singkat (2-3 kalimat) dan 3 hingga 5 rekomendasi perbaikan konkret "
+            "dalam Bahasa Indonesia yang mudah dipahami UMKM.\n"
             "Jangan mengklaim memberi nasihat hukum resmi.\n"
             "Kembalikan HANYA objek JSON valid dengan format:\n"
             '{"ai_summary": "...", "recommendations": ["...", "...", "..."]}\n\n'

@@ -1,7 +1,7 @@
 """SQLAlchemy ORM models matching migrations/001_initial_schema.sql (Zero PII)."""
 
-from datetime import UTC, datetime
 import uuid
+from datetime import UTC, datetime
 
 from sqlalchemy import Boolean, CheckConstraint, DateTime, Integer, String
 from sqlalchemy.dialects.postgresql import UUID

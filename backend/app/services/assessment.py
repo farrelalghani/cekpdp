@@ -19,9 +19,21 @@ class AssessmentResult:
 
 
 def _build_ropa_draft(organization_label: str, answers: dict[str, bool], date_str: str) -> str:
-    data_class = "Data Pribadi Umum & Spesifik" if answers.get("processes_specific_data") else "Data Pribadi Umum"
-    ai_note = "Ya (Wajib DPIA Pasal 120–122 PP 33/2026)" if answers.get("uses_ai_ml_profiling") else "Tidak"
-    processor_note = "Ada — wajib perjanjian tertulis (Pasal 14)" if answers.get("uses_third_party_processors") else "Tidak ada"
+    data_class = (
+        "Data Pribadi Umum & Spesifik"
+        if answers.get("processes_specific_data")
+        else "Data Pribadi Umum"
+    )
+    ai_note = (
+        "Ya (Wajib DPIA Pasal 120–122 PP 33/2026)"
+        if answers.get("uses_ai_ml_profiling")
+        else "Tidak"
+    )
+    processor_note = (
+        "Ada — wajib perjanjian tertulis (Pasal 14)"
+        if answers.get("uses_third_party_processors")
+        else "Tidak ada"
+    )
     return f"""# Draf ROPA — Daftar Aktivitas Pemrosesan Data (Pasal 74 PP 33/2026)
 
 **Pengendali Data:** {organization_label}  
@@ -67,7 +79,9 @@ def _build_incident_notice_draft(organization_label: str, date_str: str) -> str:
 """
 
 
-def evaluate_pp33_assessment(answers: dict[str, bool], organization_label: str = "Organisasi Anda") -> AssessmentResult:
+def evaluate_pp33_assessment(
+    answers: dict[str, bool], organization_label: str = "Organisasi Anda"
+) -> AssessmentResult:
     """Evaluate 12 boolean readiness checkpoints and derive legal triggers & drafts."""
     # Risk triggers (informational booleans)
     has_specific_data = bool(answers.get("processes_specific_data", False))
@@ -76,18 +90,41 @@ def evaluate_pp33_assessment(answers: dict[str, bool], organization_label: str =
     cross_border = bool(answers.get("cross_border_transfer", False))
 
     requires_dpia = has_specific_data or uses_ai or large_scale
-    requires_dpo = (has_specific_data and large_scale) or bool(answers.get("public_service_processing", False))
+    requires_dpo = (has_specific_data and large_scale) or bool(
+        answers.get("public_service_processing", False)
+    )
 
     # 8 control readiness checkpoints (each worth 12.5 pts -> 100 pts total)
     controls: list[tuple[str, str]] = [
-        ("has_privacy_policy", "Susun dan publikasikan Kebijakan Privasi Bahasa Indonesia yang jelas di footer."),
+        (
+            "has_privacy_policy",
+            "Susun dan publikasikan Kebijakan Privasi Bahasa Indonesia yang jelas di footer.",
+        ),
         ("has_ropa", "Buat Daftar Aktivitas Pemrosesan Data (ROPA) sesuai Pasal 74 PP 33/2026."),
-        ("has_processor_agreement", "Siapkan perjanjian pemrosesan data tertulis dengan vendor/prosesor (Pasal 14 PP 33/2026)."),
-        ("has_consent_mechanism", "Pasang mekanisme persetujuan eksplisit (checkbox tidak tercentang otomatis)."),
-        ("has_retention_policy", "Tetapkan jadwal retensi dan penghapusan/anonimisasi data secara berkala."),
-        ("has_incident_sop_72h", "Susun SOP deteksi dan notifikasi kebocoran data maksimal 3×24 jam kalender."),
-        ("has_data_subject_channel", "Sediakan kanal resmi (email/formulir) untuk hak akses, koreksi, dan hapus data."),
-        ("has_encryption_rbac", "Terapkan enkripsi HTTPS/TLS, minimisasi akses (RBAC), dan audit log dasar."),
+        (
+            "has_processor_agreement",
+            "Siapkan perjanjian pemrosesan data tertulis dengan vendor/prosesor (Pasal 14 PP 33/2026).",
+        ),
+        (
+            "has_consent_mechanism",
+            "Pasang mekanisme persetujuan eksplisit (checkbox tidak tercentang otomatis).",
+        ),
+        (
+            "has_retention_policy",
+            "Tetapkan jadwal retensi dan penghapusan/anonimisasi data secara berkala.",
+        ),
+        (
+            "has_incident_sop_72h",
+            "Susun SOP deteksi dan notifikasi kebocoran data maksimal 3×24 jam kalender.",
+        ),
+        (
+            "has_data_subject_channel",
+            "Sediakan kanal resmi (email/formulir) untuk hak akses, koreksi, dan hapus data.",
+        ),
+        (
+            "has_encryption_rbac",
+            "Terapkan enkripsi HTTPS/TLS, minimisasi akses (RBAC), dan audit log dasar.",
+        ),
     ]
 
     passed = sum(1 for key, _ in controls if answers.get(key, False))

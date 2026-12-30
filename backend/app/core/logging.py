@@ -32,9 +32,7 @@ class PIIScrubbingFilter(logging.Filter):
 def configure_logging(level: int = logging.INFO) -> None:
     """Configure root logger with PII scrubbing filter."""
     handler = logging.StreamHandler()
-    handler.setFormatter(
-        logging.Formatter("%(asctime)s %(levelname)s [%(name)s] %(message)s")
-    )
+    handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s [%(name)s] %(message)s"))
     handler.addFilter(PIIScrubbingFilter())
     root = logging.getLogger()
     root.handlers = [handler]
