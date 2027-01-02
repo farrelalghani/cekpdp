@@ -8,6 +8,9 @@ export const metadata: Metadata = {
   title: "CekPDP.id — Audit Kesiapan PP 33/2026 & Generator Kebijakan Privasi UU PDP",
   description:
     "Alat gratis berbasis AI untuk mengaudit kesiapan privasi website, asesmen 12 poin PP 33/2026, dan membuat draf Kebijakan Privasi sesuai UU No. 27/2022 (Zero PII Storage).",
+  icons: {
+    icon: "/favicon.svg",
+  },
 };
 
 export default function RootLayout({
